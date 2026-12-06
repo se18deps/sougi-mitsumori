@@ -10,7 +10,7 @@
    COLOUR white ground, deep lupine violet as the one leading colour, pale lavender panels, ink near-black
    TYPE Noto Serif JP for titles and the total, Noto Sans JP for everything else
    LAYOUT laptop: questions left, sticky slip right; phone: title, question, then slip, with a slim sticky total bar */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16141d);--ink:light-dark(#1d1b26,#ecebf2);--mute:light-dark(#5e5a6e,#a7a3b8);--line:light-dark(#dedbe8,#34303f);--panel:light-dark(#f3f1f8,#211e2b);--v:light-dark(#4b3d7d,#b3a6e6);--v2:light-dark(#8a7cbf,#7d6fb3);--v3:light-dark(#c9c0e6,#4c4470);--on:light-dark(#ffffff,#16141d);--warn:light-dark(#8a4b12,#e8b37a);--warnbg:light-dark(#fbf1e6,#2e2418)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16141d);--ink:light-dark(#15131c,#f4f3f8);--mute:light-dark(#3f3b4a,#cfcbdd);--line:light-dark(#bdb8cc,#4a4558);--panel:light-dark(#f3f1f8,#211e2b);--v:light-dark(#3f3270,#c2b7f0);--v2:light-dark(#8a7cbf,#7d6fb3);--v3:light-dark(#c9c0e6,#4c4470);--on:light-dark(#ffffff,#16141d);--warn:light-dark(#8a4b12,#e8b37a);--warnbg:light-dark(#fbf1e6,#2e2418)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -18,24 +18,29 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans JP
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 header{border-bottom:1px solid var(--line);padding-block:28px 20px}
 h1{font:700 clamp(28px,4vw,40px)/1.15 "Noto Serif JP",serif;letter-spacing:-.01em;margin:0}
-header p{margin:6px 0 0;color:var(--mute);font-size:15px}
+header p{margin:6px 0 0;color:var(--mute);font-size:16px}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24px 120px}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;padding-bottom:64px}}
 .steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;padding:0;list-style:none}
-.steps button{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:4px 12px;cursor:pointer;min-height:32px}
-.steps button.done{color:var(--v);border-color:var(--v3)}
-.steps button[aria-current=step]{background:var(--v);color:var(--on);border-color:var(--v)}
-.steps button:disabled{opacity:.45;cursor:default}
+.steps button{font:inherit;font-size:14px;border:1.5px dashed var(--mute);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer;min-height:36px}
+.steps button.done{color:var(--v);border:1.5px solid var(--v);font-weight:500}
+.steps button.done::before{content:"✓ "}
+.steps button[aria-current=step]{background:var(--v);color:var(--on);border:1.5px solid var(--v);font-weight:700}
+.steps button[aria-current=step]::before{content:"▶ "}
+.steps button:disabled{cursor:default;color:var(--mute)}
 .q h2{font:700 clamp(22px,3vw,28px)/1.3 "Noto Serif JP",serif;margin:0 0 6px}
-.q .lead{color:var(--mute);margin:0 0 20px}
+.q .lead{color:var(--mute);margin:0 0 20px;font-size:17px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .card{font:inherit;color:inherit;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
 .card:hover{border-color:var(--v2)}
-.card[aria-pressed=true]{border-color:var(--v);background:var(--panel);box-shadow:inset 0 0 0 1px var(--v)}
+.card{position:relative}
+.card[aria-pressed=true]{border-color:var(--v);border-width:3px;padding:14.5px;background:var(--panel)}
+.card[aria-pressed=true]::after{content:"✓ 選択中";position:absolute;top:-1px;right:-1px;background:var(--v);color:var(--on);font-size:13px;font-weight:700;padding:3px 10px;border-radius:0 8px 0 8px}
 .card b{font:700 19px/1.3 "Noto Serif JP",serif}
 .card .price{font-size:20px;font-weight:700;white-space:nowrap}
-.card .mem{font-size:13px;color:var(--v);white-space:nowrap}
-.card .tl{font-size:15px;color:var(--ink)}
+.card .mem{font-size:14px;color:var(--v);white-space:nowrap}
+.card .gg{font-size:14px;color:var(--mute);margin-top:4px}
+.card .tl{font-size:16px;color:var(--ink)}
 .badge{font-style:normal;font-weight:700;color:var(--warn)}
 .card .ph{width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:6px;margin-bottom:6px}
 .card .ph.wide{aspect-ratio:16/9}
@@ -43,55 +48,71 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24p
 .lw{display:flex;align-items:center;gap:12px}
 @media(max-width:600px){.thumb{width:72px}.row.rq{grid-template-columns:minmax(0,1fr)}.rq .stepper{justify-self:end}}
 .cards.c3{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
-.card .inc{font-size:13px;color:var(--mute);line-height:1.6}
+.card .inc{font-size:14px;color:var(--mute);line-height:1.6}
 .rows{border-top:1px solid var(--line)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .row .lbl{font-weight:500}
-.row .sub{display:block;font-size:13px;color:var(--mute);font-weight:400}
-.row .up{font-size:14px;color:var(--mute);white-space:nowrap}
+.row .sub{display:block;font-size:14px;color:var(--mute);font-weight:400}
+.row .up{font-size:15px;color:var(--mute);white-space:nowrap}
 .tog{display:flex;align-items:center;gap:10px;cursor:pointer}
-.tog input{width:22px;height:22px;accent-color:var(--v);margin:0;flex:none}
+.tog input{width:24px;height:24px;accent-color:var(--v);margin:0;flex:none}
 .stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .stepper button{font:inherit;font-size:20px;width:44px;height:44px;border:0;background:var(--panel);color:var(--v);cursor:pointer}
 .stepper button:active{background:var(--v3)}
 .stepper input{width:64px;height:44px;border:0;text-align:center;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
-.stepper span{padding:0 10px 0 2px;font-size:14px;color:var(--mute);white-space:nowrap}
+.stepper span{padding:0 10px 0 2px;font-size:15px;color:var(--mute);white-space:nowrap}
 .opt{display:block;margin-top:6px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
-.mlink{margin:16px 0 0;font-size:14px;color:var(--mute)}
+.mlink{margin:16px 0 0;font-size:15px;color:var(--mute)}
 .mlink a{color:var(--v);font-weight:700}
 .save{border:1.5px solid var(--v);border-radius:10px;padding:16px;margin-top:20px}
 .save p{margin:0}
+.why{margin:10px 0 0;padding-left:1.2em}
+.why li{margin:2px 0}
+.why b{font-size:17px}
 .save b{font-size:22px;color:var(--v);white-space:nowrap}
 .save .btn{display:inline-block;margin-top:14px;text-decoration:none}
-.tag{display:inline-block;font-size:12px;font-weight:500;color:var(--warn);background:var(--warnbg);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.gnote{background:var(--panel);border-radius:8px;padding:12px 14px;margin:0 0 16px}
+.gnote b{color:var(--v);font-size:18px}
+.gnote span{display:block;font-size:14px;color:var(--mute)}
+.consult{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.consult h3{font:700 20px/1.4 "Noto Serif JP",serif;margin:0 0 12px}
+.cbtn{display:flex;flex-direction:column;gap:2px;text-decoration:none;background:var(--v);color:var(--on);border-radius:10px;padding:14px 18px;min-height:56px}
+.cbtn b{font-size:18px}
+.cbtn span{font-size:14px}
+.cbtn.tel{background:var(--bg);color:var(--v);border:2px solid var(--v);margin-top:14px}
+.cbtn.tel span{font-size:18px;font-weight:700;letter-spacing:.02em}
+.cbtn:focus-visible{outline:3px solid var(--v2);outline-offset:2px}
+.cnote{font-size:14px;color:var(--mute);margin:8px 0 0}
+.tag{display:inline-block;font-size:13px;font-weight:500;color:var(--warn);background:var(--warnbg);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
 .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
 .btn{font:inherit;font-weight:700;border-radius:8px;padding:10px 22px;min-height:46px;cursor:pointer;border:1.5px solid var(--v);background:var(--v);color:var(--on)}
 .btn.ghost{background:none;color:var(--v)}
 .btn:disabled{opacity:.4;cursor:default}
 .btn:focus-visible,.card:focus-visible,.steps button:focus-visible{outline:3px solid var(--v2);outline-offset:2px}
-.note{background:var(--warnbg);color:var(--ink);border-radius:8px;padding:12px 14px;font-size:14px;margin-top:16px}
+.note{background:var(--warnbg);color:var(--ink);border-radius:8px;padding:12px 14px;font-size:15px;margin-top:16px}
 .slip{background:var(--panel);border-radius:14px;padding:24px;align-self:start}
 @media(min-width:900px){.slip{position:sticky;top:16px;max-height:calc(100svh - 32px);overflow:auto}}
 .slip h3{font:700 18px/1.4 "Noto Serif JP",serif;margin:0}
-.slip .who{font-size:13px;color:var(--mute);margin:2px 0 14px}
+.slip .who{font-size:14px;color:var(--mute);margin:2px 0 14px}
 .total{font:700 clamp(40px,6vw,56px)/1 "Noto Serif JP",serif;letter-spacing:-.02em;white-space:nowrap}
 .total small{font-size:.4em;margin-left:4px}
-.tsub{font-size:13px;color:var(--mute);margin:6px 0 16px}
+.tnote{font-size:15px;margin:8px 0 0}
+.tsub{font-size:14px;color:var(--mute);margin:6px 0 16px}
 .bar{display:flex;height:18px;border-radius:4px;overflow:hidden;background:var(--line)}
 .bar i{display:block;height:100%;transition:width .35s}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:8px 0 18px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin:8px 0 18px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c);vertical-align:-1px}
 .sec{margin-top:14px}
-.sec h4{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:0 0 4px;padding-bottom:4px;border-bottom:1.5px solid var(--v3)}
-.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:14px;padding:3px 0}
-.li .n{color:var(--mute);font-size:12px}
+.sec h4{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin:0 0 4px;padding-bottom:4px;border-bottom:1.5px solid var(--v3)}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px;padding:3px 0}
+.li .n{color:var(--mute);font-size:13px}
 .li .a{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 .li.neg .a{color:var(--v)}
-.tax{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.8}
-.empty{color:var(--mute);font-size:14px}
+.tax{font-size:13px;color:var(--mute);margin-top:12px;line-height:1.8}
+.empty{color:var(--mute);font-size:15px}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--v);color:var(--on);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
 .dock b{font:700 22px/1.2 "Noto Serif JP",serif;white-space:nowrap}
-.dock a{color:var(--on);font-size:14px}
+.dock a{color:var(--on);font-size:15px}
 @media(min-width:900px){.dock{display:none}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -174,12 +195,13 @@ function lines() {
     const v = S.values[it.id];
     let qty = 0, unit = it.unitPrice, label = it.label, section = it.section;
     const o = opt(it);
-    if (o) { unit = o.unitPrice; label = it.label + '（' + o.label + '）'; section = o.section || section; }
+    if (o) { unit = o.unitPrice; label = it.plainLabel ? it.label : it.label + '（' + o.label + '）'; section = o.section || section; }
     if (it.input === 'check') qty = v ? 1 : 0;
     else if (it.input === 'fixed') qty = 1;
     else if (it.input === 'qty') qty = +v || 0;
     else if (it.input === 'people') qty = it.people === 'all' ? S.guests.wake * (S.format === 'hall') + S.guests.funeral : S.guests[it.people];
     else if (it.input === 'choice') { const c = it.choices.find(c => c.id === v); unit = c.unitPrice; label = c.label; qty = unit ? 1 : 0; }
+    if (o && !o.unitPrice) qty = 0;
     if (free(it)) { unit = 0; label += '（会員サービス）'; }
     if (qty > 0) out[section].push({ label, qty, unit, amount: unit * qty, prov: it.provisional, free: free(it), showQty: it.input === 'qty' || it.input === 'people' });
   });
@@ -210,9 +232,9 @@ function renderQ() {
   const id = STEPS[S.step].id, title = STEPS[S.step].label, lead = COPY[id][1];
   let body = '';
   if (id === 'format') {
-    body = `<div class="cards">${P.formats.map(f => `<button type="button" class="card" data-format="${f.id}" aria-pressed="${S.format === f.id}">${f.image ? `<img class="ph wide" src="${esc(f.image)}" alt="${esc(f.label)}のイメージ">` : ''}<b>${esc(f.label)}</b><span class="inc">${esc(f.note)}</span><span class="mem">${P.plans.filter(p => p.format === f.id).length}プラン ／ ${yen(Math.min(...P.plans.filter(p => p.format === f.id).map(p => p.price)))}から</span></button>`).join('')}</div>`;
+    body = `<div class="cards">${P.formats.map(f => `<button type="button" class="card" data-format="${f.id}" aria-pressed="${S.format === f.id}">${f.image ? `<img class="ph wide" src="${esc(f.image)}" alt="${esc(f.label)}のイメージ">` : ''}<b>${esc(f.label)}</b><span class="inc">${esc(f.note)}</span><span class="mem">${P.plans.filter(p => p.enabled !== false && p.format === f.id).length}プラン ／ ${yen(Math.min(...P.plans.filter(p => p.enabled !== false && p.format === f.id).map(p => p.price)))}から</span></button>`).join('')}</div>`;
   } else if (id === 'plan') {
-    body = `<div class="cards">${P.plans.filter(p => p.format === S.format).map(p => `<button type="button" class="card" data-plan="${p.id}" aria-pressed="${S.planId === p.id}">${p.image ? `<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}の祭壇">` : ''}<b>${esc(p.name)}</b><span class="tl">${esc(p.tagline || '')}${p.badge ? `<em class="badge">【${esc(p.badge)}】</em>` : ''}</span><span class="price">${yen(p.price)}</span><span class="mem">会員価格 ${yen(p.price * (1 - P.memberDiscountRate))}</span><span class="inc">${p.includes.map(esc).join('・')}</span></button>`).join('')}</div>`;
+    body = `<div class="cards">${P.plans.filter(p => p.enabled !== false && p.format === S.format).map(p => `<button type="button" class="card" data-plan="${p.id}" aria-pressed="${S.planId === p.id}">${p.image ? `<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}の祭壇">` : ''}<b>${esc(p.name)}</b><span class="tl">${esc(p.tagline || '')}${p.badge ? `<em class="badge">【${esc(p.badge)}】</em>` : ''}</span>${p.guestGuide ? `<span class="gg">${esc(p.guestGuide)}</span>` : ''}<span class="price">${yen(p.price)}</span><span class="mem">会員価格 ${yen(p.price * (1 - P.memberDiscountRate))}</span><span class="inc">${p.includes.map(esc).join('・')}</span></button>`).join('')}</div>`;
   } else if (id === 'member') {
     body = `<div class="cards">${[[true, '会員です', '葬儀一式が2割引になります'], [false, '会員ではない', '通常価格で計算します']].map(([v, t, n]) => `<button type="button" class="card" data-member="${v}" aria-pressed="${S.member === v}"><b>${t}</b><span class="inc">${n}</span></button>`).join('')}</div>${P.membershipUrl ? `<p class="mlink"><a href="${esc(P.membershipUrl)}" target="_blank" rel="noopener">ルピナス安らぎ会とは？</a>　入会すると葬儀一式が2割引、会場使用料が無料になります。</p>` : ''}`;
   } else if (id === 'encoffin') {
@@ -221,7 +243,7 @@ function renderQ() {
   } else if (id === 'guests') {
     const g = [['funeral', S.format === 'hall' ? '葬儀・告別式の会葬者' : 'お見送りに来られる方']];
     if (S.format === 'hall') g.unshift(['wake', 'お通夜の会葬者']);
-    body = `<div class="rows">${g.map(([k, t]) => `<div class="row"><span class="lbl">${t}</span>${stepper('g:' + k, S.guests[k], '人', 500)}</div>`).join('')}</div>
+    body = `<div class="rows">${g.map(([k, t]) => `<div class="row"><span class="lbl">${t}</span>${stepper('g:' + k, S.guests[k], '名', 500)}</div>`).join('')}</div>
       <div class="rows" style="margin-top:20px">${P.items.filter(i => visible(i) && i.input === 'people').map(i => `<div class="row"><span class="lbl">${esc(i.label)}${i.options ? optSel(i) : ''}</span><span class="up">${i.options ? '' : '1つ ' + yen(i.unitPrice)}</span></div>`).join('')}</div>
       <p class="empty" style="margin-top:12px">食品の御礼品は軽減税率8%（C）、タオルは10%（B）で計上します。</p>`;
   } else if (id === 'result') {
@@ -230,6 +252,7 @@ function renderQ() {
       <p class="empty" style="margin:0">内訳は${matchMedia('(min-width:900px)').matches ? '右側' : '下'}のお見積もりをご覧ください。</p>
       ${saveBox()}
       ${t.prov ? '<p class="note">「仮単価」と表示された項目は、正式な単価が決まっていないため仮の金額で計算しています。</p>' : ''}
+      ${consultBox()}
       <p style="margin-top:20px"><button class="btn ghost" type="button" id="reset">最初からやり直す</button></p>`;
   } else {
     body = `<div class="rows">${P.items.filter(i => visible(i) && i.step === id).map(rowItem).join('')}</div>`;
@@ -242,15 +265,40 @@ function renderQ() {
   next.textContent = S.step === STEPS.length - 2 ? 'お見積結果を見る' : '次へ';
 }
 
+function consultBox() {
+  const c = P.contact; if (!c) return '';
+  return `<div class="consult"><h3>このお見積もりについて相談する</h3>
+    ${c.email ? `<a class="cbtn" id="mailBtn" href="mailto:${esc(c.email)}"><b>この内容で相談する</b><span>試算した内容を担当者に伝えて相談できます</span></a>
+    <p class="cnote">メールアプリが開き、お見積もりの内容と日時が入った状態になります。お名前とご連絡先を書き添えて送信してください。開かない場合は ${esc(c.email)} 宛にお送りください。</p>` : ''}
+    ${c.phone ? `<a class="cbtn tel" href="tel:${esc(c.phone.replace(/[^0-9+]/g, ''))}"><b>電話で相談する</b><span>${esc(c.phone)}</span></a>` : ''}
+  </div>`;
+}
+function mailHref() {
+  const c = P.contact, t = totals(), p = plan(), d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const when = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const out = [`お見積もりシミュレーターからのご相談（${when}）`, '', `プラン：${p ? p.name : '未選択'}`, `安らぎ会：${S.member ? '会員' : '会員ではない'}`, ''];
+  ['A', 'B', 'C', 'other'].forEach(k => {
+    if (!t.L[k].length) return;
+    out.push(`【${SECTION[k]}】`);
+    t.L[k].forEach(l => out.push(`・${l.label}${l.showQty ? `（${l.unit.toLocaleString('ja-JP')}円×${l.qty}）` : ''}：${l.neg ? '−' + yen(-l.amount) : l.free ? '無料' : yen(l.amount)}`));
+  });
+  out.push('', `概算合計：${yen(t.grand)}（税込）`, '', 'お名前：', 'ご連絡先（電話番号）：', 'ご相談内容：');
+  const sub = `お見積もりの相談（${when}）`;
+  return `mailto:${c.email}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(out.join('\n'))}`;
+}
 function saveBox() {
-  const keep = S.member;
-  S.member = false; const non = totals().grand;
-  S.member = true; const mem = totals().grand;
-  S.member = keep;
-  const diff = non - mem;
-  if (diff <= 0) return '';
-  if (keep) return `<div class="save"><p>安らぎ会会員価格で計算しています。会員でない場合より <b>${yen(diff)}</b> お得です。</p></div>`;
-  return `<div class="save"><p>ルピナス安らぎ会の会員なら、このお見積もりが <b>${yen(diff)}</b> お得になります。</p><p class="empty" style="margin:4px 0 0">会員価格での合計 ${yen(mem)}（葬儀一式2割引・会場使用料無料）</p>${P.membershipUrl ? `<a class="btn" href="${esc(P.membershipUrl)}" target="_blank" rel="noopener">安らぎ会の入会案内を見る</a>` : ''}</div>`;
+  const p = plan(); if (!p) return '';
+  const disc = Math.round(p.price * P.memberDiscountRate);
+  const frees = P.items.filter(it => visible(it) && it.memberFree && (it.input === 'fixed' || S.values[it.id]));
+  const freeSum = frees.reduce((a, it) => a + it.unitPrice, 0);
+  const total = disc + freeSum;
+  if (total <= 0) return '';
+  const freeTxt = frees.map(it => `${esc(it.label)}${yen(it.unitPrice)}（税込）`).join('・');
+  const lines = `<ul class="why"><li>葬儀一式2割引分の <b>${yen(disc)}</b>（税込）引き！</li>${frees.length ? `<li>さらに${freeTxt}が無料となり、トータル <b>${yen(total)}</b> もお得！</li>` : ''}</ul>`;
+  if (S.member) return `<div class="save"><p>安らぎ会会員価格で計算しています。会員でない場合より <b>${yen(total)}</b> お得です。</p>${lines}</div>`;
+  const t = totals();
+  return `<div class="save"><p>ルピナス安らぎ会の会員なら、このお見積もりが <b>${yen(total)}</b> お得になります。</p>${lines}<p class="empty" style="margin:4px 0 0">会員価格での合計 ${yen(t.grand - total)}</p>${P.membershipUrl ? `<a class="btn" href="${esc(P.membershipUrl)}" target="_blank" rel="noopener">安らぎ会の入会案内を見る</a>` : ''}</div>`;
 }
 function totals() {
   const L = lines(), sum = k => L[k].reduce((a, l) => a + l.amount, 0);
@@ -270,6 +318,7 @@ function renderSlip() {
   const t10 = t.A + t.B, t8 = t.C;
   slip.innerHTML = `<h3>お見積もり</h3><p class="who">${esc(p.name)}${S.member ? '・安らぎ会会員' : ''}・概算・税込</p>
     <div class="total">${Math.round(t.grand).toLocaleString('ja-JP')}<small>円</small></div>
+    <p class="tnote">現時点で選択された条件に基づく概算総額です。</p>
     <p class="tsub">葬儀ご請求額 ${yen(t.invoice)} ＋ 立替分 ${yen(t.other)}</p>
     <div class="bar" role="img" aria-label="金額の内訳の割合">${parts.map(k => `<i style="width:${t[k] / t.grand * 100}%;background:${COLORS[k]}"></i>`).join('')}</div>
     <div class="legend">${parts.map(k => `<span style="--c:${COLORS[k]}">${k === 'other' ? '立替' : k}</span>`).join('')}</div>
@@ -285,11 +334,18 @@ function setNum(key, n, max) {
 }
 
 document.addEventListener('click', e => {
+  const m = e.target.closest('#mailBtn'); if (m) { m.href = mailHref(); return; }
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.go) go(+d.go);
   else if (d.format) { if (S.format !== d.format) { Object.assign(S, { format: d.format, planId: null }, freshValues(d.format)); } go(2); }
-  else if (d.plan) { S.planId = d.plan; go(3); }
+  else if (d.plan) {
+    if (S.planId !== d.plan) {
+      const n = +((P.plans.find(x => x.id === d.plan).guestGuide || '').match(/\d+/) || [0])[0];
+      if (n) { S.guests.funeral = n; if (S.format === 'hall') S.guests.wake = n; }
+    }
+    S.planId = d.plan; go(3);
+  }
   else if (d.member) { S.member = d.member === 'true'; go(1); }
   else if (d.choice) { S.values.encoffin = d.choice; render(); }
   else if (d.inc || d.dec) {
