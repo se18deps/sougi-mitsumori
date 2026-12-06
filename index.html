@@ -52,7 +52,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24p
 .rows{border-top:1px solid var(--line)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .row .lbl{font-weight:500}
-.row .sub{display:block;font-size:14px;color:var(--mute);font-weight:400}
+.row .sub{display:block;white-space:pre-line;font-size:14px;color:var(--mute);font-weight:400}
 .row .up{font-size:15px;color:var(--mute);white-space:nowrap}
 .tog{display:flex;align-items:center;gap:10px;cursor:pointer}
 .tog input{width:24px;height:24px;accent-color:var(--v);margin:0;flex:none}
@@ -323,7 +323,7 @@ function renderSlip() {
     <div class="bar" role="img" aria-label="金額の内訳の割合">${parts.map(k => `<i style="width:${t[k] / t.grand * 100}%;background:${COLORS[k]}"></i>`).join('')}</div>
     <div class="legend">${parts.map(k => `<span style="--c:${COLORS[k]}">${k === 'other' ? '立替' : k}</span>`).join('')}</div>
     ${['A', 'B', 'C', 'other'].map(sec).join('')}
-    <p class="tax">10%対象 ${yen(t10)}（内消費税 ${yen(t10 - t10 / 1.1)}）<br>8%対象 ${yen(t8)}（内消費税 ${yen(t8 - t8 / 1.08)}）<br>立替分は消費税計算の対象外です。</p>`;
+    <p class="tax">10%対象 ${yen(t10)}（内消費税 ${yen(t10 - t10 / 1.1)}）<br>8%対象 ${yen(t8)}（内消費税 ${yen(t8 - t8 / 1.08)}）<br>立替分は消費税計算の対象外です。<br>※お布施は含まれておりません。</p>`;
 }
 
 function render() { renderSteps(); renderQ(); renderSlip(); }
