@@ -1,0 +1,312 @@
+<title>葬儀お見積もりシミュレーター</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and formal: a family deciding calmly, nothing loud
+   IDEA the funeral home's own invoice (A 葬儀一式 / B その他 / C 軽減税率 / その他分), filling in as questions are answered
+   PICTURE the live estimate slip: one large total, a proportion bar of A/B/C/立替, and every line item
+   COLOUR white ground, deep lupine violet as the one leading colour, pale lavender panels, ink near-black
+   TYPE Noto Serif JP for titles and the total, Noto Sans JP for everything else
+   LAYOUT laptop: questions left, sticky slip right; phone: title, question, then slip, with a slim sticky total bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16141d);--ink:light-dark(#1d1b26,#ecebf2);--mute:light-dark(#5e5a6e,#a7a3b8);--line:light-dark(#dedbe8,#34303f);--panel:light-dark(#f3f1f8,#211e2b);--v:light-dark(#4b3d7d,#b3a6e6);--v2:light-dark(#8a7cbf,#7d6fb3);--v3:light-dark(#c9c0e6,#4c4470);--on:light-dark(#ffffff,#16141d);--warn:light-dark(#8a4b12,#e8b37a);--warnbg:light-dark(#fbf1e6,#2e2418)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{border-bottom:1px solid var(--line);padding-block:28px 20px}
+h1{font:700 clamp(28px,4vw,40px)/1.15 "Noto Serif JP",serif;letter-spacing:-.01em;margin:0}
+header p{margin:6px 0 0;color:var(--mute);font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24px 120px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;padding-bottom:64px}}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;padding:0;list-style:none}
+.steps button{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:4px 12px;cursor:pointer;min-height:32px}
+.steps button.done{color:var(--v);border-color:var(--v3)}
+.steps button[aria-current=step]{background:var(--v);color:var(--on);border-color:var(--v)}
+.steps button:disabled{opacity:.45;cursor:default}
+.q h2{font:700 clamp(22px,3vw,28px)/1.3 "Noto Serif JP",serif;margin:0 0 6px}
+.q .lead{color:var(--mute);margin:0 0 20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.card{font:inherit;color:inherit;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.card:hover{border-color:var(--v2)}
+.card[aria-pressed=true]{border-color:var(--v);background:var(--panel);box-shadow:inset 0 0 0 1px var(--v)}
+.card b{font:700 19px/1.3 "Noto Serif JP",serif}
+.card .price{font-size:20px;font-weight:700;white-space:nowrap}
+.card .mem{font-size:13px;color:var(--v);white-space:nowrap}
+.card .tl{font-size:15px;color:var(--ink)}
+.badge{font-style:normal;font-weight:700;color:var(--warn)}
+.card .ph{width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:6px;margin-bottom:6px}
+.card .ph.wide{aspect-ratio:16/9}
+.thumb{width:96px;aspect-ratio:4/3;object-fit:cover;border-radius:6px;flex:none;background:var(--panel)}
+.lw{display:flex;align-items:center;gap:12px}
+@media(max-width:600px){.thumb{width:72px}.row.rq{grid-template-columns:minmax(0,1fr)}.rq .stepper{justify-self:end}}
+.cards.c3{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.card .inc{font-size:13px;color:var(--mute);line-height:1.6}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row .lbl{font-weight:500}
+.row .sub{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.row .up{font-size:14px;color:var(--mute);white-space:nowrap}
+.tog{display:flex;align-items:center;gap:10px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--v);margin:0;flex:none}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stepper button{font:inherit;font-size:20px;width:44px;height:44px;border:0;background:var(--panel);color:var(--v);cursor:pointer}
+.stepper button:active{background:var(--v3)}
+.stepper input{width:64px;height:44px;border:0;text-align:center;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.stepper span{padding:0 10px 0 2px;font-size:14px;color:var(--mute);white-space:nowrap}
+.opt{display:block;margin-top:6px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
+.mlink{margin:16px 0 0;font-size:14px;color:var(--mute)}
+.mlink a{color:var(--v);font-weight:700}
+.save{border:1.5px solid var(--v);border-radius:10px;padding:16px;margin-top:20px}
+.save p{margin:0}
+.save b{font-size:22px;color:var(--v);white-space:nowrap}
+.save .btn{display:inline-block;margin-top:14px;text-decoration:none}
+.tag{display:inline-block;font-size:12px;font-weight:500;color:var(--warn);background:var(--warnbg);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+.btn{font:inherit;font-weight:700;border-radius:8px;padding:10px 22px;min-height:46px;cursor:pointer;border:1.5px solid var(--v);background:var(--v);color:var(--on)}
+.btn.ghost{background:none;color:var(--v)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.card:focus-visible,.steps button:focus-visible{outline:3px solid var(--v2);outline-offset:2px}
+.note{background:var(--warnbg);color:var(--ink);border-radius:8px;padding:12px 14px;font-size:14px;margin-top:16px}
+.slip{background:var(--panel);border-radius:14px;padding:24px;align-self:start}
+@media(min-width:900px){.slip{position:sticky;top:16px;max-height:calc(100svh - 32px);overflow:auto}}
+.slip h3{font:700 18px/1.4 "Noto Serif JP",serif;margin:0}
+.slip .who{font-size:13px;color:var(--mute);margin:2px 0 14px}
+.total{font:700 clamp(40px,6vw,56px)/1 "Noto Serif JP",serif;letter-spacing:-.02em;white-space:nowrap}
+.total small{font-size:.4em;margin-left:4px}
+.tsub{font-size:13px;color:var(--mute);margin:6px 0 16px}
+.bar{display:flex;height:18px;border-radius:4px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%;transition:width .35s}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:8px 0 18px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c);vertical-align:-1px}
+.sec{margin-top:14px}
+.sec h4{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:0 0 4px;padding-bottom:4px;border-bottom:1.5px solid var(--v3)}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:14px;padding:3px 0}
+.li .n{color:var(--mute);font-size:12px}
+.li .a{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.li.neg .a{color:var(--v)}
+.tax{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.8}
+.empty{color:var(--mute);font-size:14px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--v);color:var(--on);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.dock b{font:700 22px/1.2 "Noto Serif JP",serif;white-space:nowrap}
+.dock a{color:var(--on);font-size:14px}
+@media(min-width:900px){.dock{display:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<header><div class="wrap">
+  <h1>葬儀お見積もりシミュレーター</h1>
+  <p>質問に順にお答えいただくと、概算のお見積もりが右側（スマートフォンでは下）に表示されます。金額はすべて税込です。</p>
+</div></header>
+
+<main class="wrap">
+  <section>
+    <ol class="steps" id="steps"></ol>
+    <div class="q" id="q"></div>
+    <div class="nav">
+      <button class="btn ghost" id="back" type="button">戻る</button>
+      <button class="btn" id="next" type="button">次へ</button>
+    </div>
+  </section>
+  <aside class="slip" id="slip" aria-live="polite"></aside>
+</main>
+<div class="dock" id="dock"><span>概算合計 <b id="dockTotal">—</b></span><a href="#slip">内訳を見る</a></div>
+
+<script src="pricing.js"></script>
+<script>
+{
+const P = window.FUNERAL_PRICING;
+const yen = n => Math.round(n).toLocaleString('ja-JP') + '円';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STEPS = [
+  { id: 'member',   label: '①ルピナス安らぎ会' },
+  { id: 'format',   label: '②お葬式の形式' },
+  { id: 'plan',     label: '③お葬式のプラン' },
+  { id: 'care',     label: '④搬送・安置費用' },
+  { id: 'encoffin', label: '⑤納棺費用' },
+  { id: 'venue',    label: '⑥会場費用・霊柩車・遺影写真' },
+  { id: 'guests',   label: '⑦会葬者人数と会葬御礼品' },
+  { id: 'other',    label: '⑧その他（斎場使用料や仕出し、送迎の車など立替分）' },
+  { id: 'result',   label: 'お見積結果' }
+];
+const COPY = {
+  format: ['ご葬儀の形式をお選びください', 'お通夜・告別式を行うか、火葬のみでお見送りするかをお選びください。'],
+  plan: ['プランをお選びください', 'プラン料金には下に記載の品目が含まれます。会員価格は安らぎ会会員の2割引後の金額です。'],
+  member: ['安らぎ会の会員ですか', '会員の方は葬儀一式（プラン料金）が2割引になります。追加項目は割引の対象外です。'],
+  care: ['ご遺体の搬送と安置について', 'お亡くなりになった場所から会館までの搬送と、ご安置中に必要なものです。'],
+  encoffin: ['納棺の方法をお選びください', '通常の納棺はプランに含まれています。'],
+  venue: ['会場・霊柩車・遺影写真', '必要なものにチェックを入れてください。'],
+  guests: ['会葬者の人数の目安', '会葬御礼品と会葬礼状の数量に使います。おおよその人数で構いません。'],
+  other: ['その他（立替分）', '斎場使用料やお弁当、送迎の車など、当社が立て替えてお支払いする費用です。'],
+  result: ['お見積もり結果', '選ばれた内容での概算です。実際のお見積もりは担当者がご説明いたします。']
+};
+const SECTION = { A: '葬儀一式 A', B: '葬儀その他 B', C: '葬儀その他 C（軽減税率8%）', other: 'その他分（立替）' };
+const COLORS = { A: 'var(--v)', B: 'var(--v2)', C: 'var(--v3)', other: 'var(--mute)' };
+
+function freshValues(format) {
+  const v = {};
+  P.items.forEach(it => {
+    if (it.input !== 'people') v[it.id] = it.default ?? (it.input === 'qty' ? 0 : false);
+    if (it.options) v[it.id + '@'] = it.optionDefault || it.default;
+  });
+  return { values: v, guests: { ...P.guestDefaults[format || 'hall'] } };
+}
+let S = window.claude?.hot?.data?.S || { step: 0, format: null, planId: null, member: null, ...freshValues('hall') };
+
+const opt = it => it.options ? (P.options[it.options].find(o => o.id === S.values[it.id + '@']) || P.options[it.options][0]) : null;
+const free = it => it.memberFree && S.member;
+const priceTxt = it => free(it) ? '会員は無料' : yen(it.unitPrice);
+const optSel = it => `<select class="opt" data-opt="${it.id}" aria-label="${esc(it.label)}の商品">${P.options[it.options].map(o => `<option value="${o.id}" ${opt(it).id === o.id ? 'selected' : ''}>${esc(o.label)} ${yen(o.unitPrice)}${o.section === 'C' ? '（軽減税率8%）' : ''}</option>`).join('')}</select>`;
+const plan = () => P.plans.find(p => p.id === S.planId);
+const visible = it => it.enabled !== false && S.format && it.formats.includes(S.format) && (!it.plans || it.plans.includes(S.planId));
+const reached = i => i === 0 || (i === 1 && S.member !== null) || (i === 2 && S.member !== null && !!S.format) || (i >= 3 && S.member !== null && !!S.planId);
+
+function lines() {
+  const out = { A: [], B: [], C: [], other: [] };
+  const p = plan();
+  if (p) {
+    out.A.push({ label: '葬儀一式（' + p.name + '）', qty: 1, amount: p.price });
+    if (S.member) out.A.push({ label: '安らぎ会会員 葬儀一式より2割引', qty: 1, amount: -Math.round(p.price * P.memberDiscountRate), neg: true });
+  }
+  P.items.filter(visible).forEach(it => {
+    const v = S.values[it.id];
+    let qty = 0, unit = it.unitPrice, label = it.label, section = it.section;
+    const o = opt(it);
+    if (o) { unit = o.unitPrice; label = it.label + '（' + o.label + '）'; section = o.section || section; }
+    if (it.input === 'check') qty = v ? 1 : 0;
+    else if (it.input === 'fixed') qty = 1;
+    else if (it.input === 'qty') qty = +v || 0;
+    else if (it.input === 'people') qty = it.people === 'all' ? S.guests.wake * (S.format === 'hall') + S.guests.funeral : S.guests[it.people];
+    else if (it.input === 'choice') { const c = it.choices.find(c => c.id === v); unit = c.unitPrice; label = c.label; qty = unit ? 1 : 0; }
+    if (free(it)) { unit = 0; label += '（会員サービス）'; }
+    if (qty > 0) out[section].push({ label, qty, unit, amount: unit * qty, prov: it.provisional, free: free(it), showQty: it.input === 'qty' || it.input === 'people' });
+  });
+  return out;
+}
+
+function renderSteps() {
+  document.getElementById('steps').innerHTML = STEPS.map((s, i) =>
+    `<li><button type="button" data-go="${i}" ${i === S.step ? 'aria-current="step"' : ''} class="${i < S.step ? 'done' : ''}" ${reached(i) ? '' : 'disabled'}>${s.label}</button></li>`).join('');
+}
+
+function rowCheck(it) {
+  return `<div class="row"><label class="tog"><input type="checkbox" data-id="${it.id}" ${S.values[it.id] ? 'checked' : ''}>${thumb(it)}<span class="lbl">${esc(it.label)}${it.provisional ? '<span class="tag">仮単価</span>' : ''}${it.hint ? `<span class="sub">${esc(it.hint)}</span>` : ''}</span></label><span class="up">${priceTxt(it)}</span></div>`;
+}
+function thumb(it) { return it.image ? `<img class="thumb" src="${esc(it.image)}" alt="" loading="lazy">` : ''; }
+function stepper(key, val, unit, max) {
+  return `<div class="stepper"><button type="button" data-dec="${key}" aria-label="減らす">−</button><input inputmode="numeric" data-num="${key}" data-max="${max}" value="${val}" aria-label="数量"><span>${esc(unit)}</span><button type="button" data-inc="${key}" aria-label="増やす">＋</button></div>`;
+}
+function rowItem(it) {
+  if (it.input === 'check') return rowCheck(it);
+  if (it.input === 'choice') return it.choices.map(c => `<div class="row"><label class="tog"><input type="radio" name="${it.id}" data-radio="${it.id}" value="${c.id}" ${S.values[it.id] === c.id ? 'checked' : ''}><span class="lbl">${esc(c.label)}</span></label><span class="up">${yen(c.unitPrice)}</span></div>`).join('');
+  if (it.input === 'fixed') return `<div class="row"><span class="lw">${thumb(it)}<span class="lbl">${esc(it.label)}${it.hint ? `<span class="sub">${esc(it.hint)}</span>` : ''}</span></span><span class="up">${priceTxt(it)}</span></div>`;
+  if (it.input === 'qty') return `<div class="row rq"><span class="lw">${thumb(it)}<span class="lbl">${esc(it.label)}${it.options ? optSel(it) : `<span class="sub">1${esc(it.unit.replace('分', ''))}あたり ${yen(it.unitPrice)}${it.priceNote ? '（' + esc(it.priceNote) + '）' : ''}</span>`}</span></span>${stepper(it.id, S.values[it.id], it.unit, it.max)}</div>`;
+  return '';
+}
+
+function renderQ() {
+  const id = STEPS[S.step].id, title = STEPS[S.step].label, lead = COPY[id][1];
+  let body = '';
+  if (id === 'format') {
+    body = `<div class="cards">${P.formats.map(f => `<button type="button" class="card" data-format="${f.id}" aria-pressed="${S.format === f.id}">${f.image ? `<img class="ph wide" src="${esc(f.image)}" alt="${esc(f.label)}のイメージ">` : ''}<b>${esc(f.label)}</b><span class="inc">${esc(f.note)}</span><span class="mem">${P.plans.filter(p => p.format === f.id).length}プラン ／ ${yen(Math.min(...P.plans.filter(p => p.format === f.id).map(p => p.price)))}から</span></button>`).join('')}</div>`;
+  } else if (id === 'plan') {
+    body = `<div class="cards">${P.plans.filter(p => p.format === S.format).map(p => `<button type="button" class="card" data-plan="${p.id}" aria-pressed="${S.planId === p.id}">${p.image ? `<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}の祭壇">` : ''}<b>${esc(p.name)}</b><span class="tl">${esc(p.tagline || '')}${p.badge ? `<em class="badge">【${esc(p.badge)}】</em>` : ''}</span><span class="price">${yen(p.price)}</span><span class="mem">会員価格 ${yen(p.price * (1 - P.memberDiscountRate))}</span><span class="inc">${p.includes.map(esc).join('・')}</span></button>`).join('')}</div>`;
+  } else if (id === 'member') {
+    body = `<div class="cards">${[[true, '会員です', '葬儀一式が2割引になります'], [false, '会員ではない', '通常価格で計算します']].map(([v, t, n]) => `<button type="button" class="card" data-member="${v}" aria-pressed="${S.member === v}"><b>${t}</b><span class="inc">${n}</span></button>`).join('')}</div>${P.membershipUrl ? `<p class="mlink"><a href="${esc(P.membershipUrl)}" target="_blank" rel="noopener">ルピナス安らぎ会とは？</a>　入会すると葬儀一式が2割引、会場使用料が無料になります。</p>` : ''}`;
+  } else if (id === 'encoffin') {
+    const it = P.items.find(i => i.id === 'encoffin');
+    body = `<div class="cards c3">${it.choices.map(c => `<button type="button" class="card" data-choice="${c.id}" aria-pressed="${S.values.encoffin === c.id}">${c.image ? `<img class="ph wide" src="${esc(c.image)}" alt="${esc(c.label)}のイメージ">` : ''}<b>${esc(c.label)}</b><span class="price">${c.unitPrice ? '＋' + yen(c.unitPrice) : '追加料金なし'}</span>${c.hint ? `<span class="inc">${esc(c.hint)}</span>` : ''}</button>`).join('')}</div>`;
+  } else if (id === 'guests') {
+    const g = [['funeral', S.format === 'hall' ? '葬儀・告別式の会葬者' : 'お見送りに来られる方']];
+    if (S.format === 'hall') g.unshift(['wake', 'お通夜の会葬者']);
+    body = `<div class="rows">${g.map(([k, t]) => `<div class="row"><span class="lbl">${t}</span>${stepper('g:' + k, S.guests[k], '人', 500)}</div>`).join('')}</div>
+      <div class="rows" style="margin-top:20px">${P.items.filter(i => visible(i) && i.input === 'people').map(i => `<div class="row"><span class="lbl">${esc(i.label)}${i.options ? optSel(i) : ''}</span><span class="up">${i.options ? '' : '1つ ' + yen(i.unitPrice)}</span></div>`).join('')}</div>
+      <p class="empty" style="margin-top:12px">食品の御礼品は軽減税率8%（C）、タオルは10%（B）で計上します。</p>`;
+  } else if (id === 'result') {
+    const t = totals();
+    body = `<p style="font-size:18px;margin:0 0 8px">概算合計は <b style="font-size:24px">${yen(t.grand)}</b> です。</p>
+      <p class="empty" style="margin:0">内訳は${matchMedia('(min-width:900px)').matches ? '右側' : '下'}のお見積もりをご覧ください。</p>
+      ${saveBox()}
+      ${t.prov ? '<p class="note">「仮単価」と表示された項目は、正式な単価が決まっていないため仮の金額で計算しています。</p>' : ''}
+      <p style="margin-top:20px"><button class="btn ghost" type="button" id="reset">最初からやり直す</button></p>`;
+  } else {
+    body = `<div class="rows">${P.items.filter(i => visible(i) && i.step === id).map(rowItem).join('')}</div>`;
+  }
+  document.getElementById('q').innerHTML = `<h2>${title}</h2><p class="lead">${lead}</p>${body}`;
+  const back = document.getElementById('back'), next = document.getElementById('next');
+  back.disabled = S.step === 0;
+  next.hidden = id === 'result';
+  next.disabled = !reached(S.step + 1);
+  next.textContent = S.step === STEPS.length - 2 ? 'お見積結果を見る' : '次へ';
+}
+
+function saveBox() {
+  const keep = S.member;
+  S.member = false; const non = totals().grand;
+  S.member = true; const mem = totals().grand;
+  S.member = keep;
+  const diff = non - mem;
+  if (diff <= 0) return '';
+  if (keep) return `<div class="save"><p>安らぎ会会員価格で計算しています。会員でない場合より <b>${yen(diff)}</b> お得です。</p></div>`;
+  return `<div class="save"><p>ルピナス安らぎ会の会員なら、このお見積もりが <b>${yen(diff)}</b> お得になります。</p><p class="empty" style="margin:4px 0 0">会員価格での合計 ${yen(mem)}（葬儀一式2割引・会場使用料無料）</p>${P.membershipUrl ? `<a class="btn" href="${esc(P.membershipUrl)}" target="_blank" rel="noopener">安らぎ会の入会案内を見る</a>` : ''}</div>`;
+}
+function totals() {
+  const L = lines(), sum = k => L[k].reduce((a, l) => a + l.amount, 0);
+  const t = { L, A: sum('A'), B: sum('B'), C: sum('C'), other: sum('other') };
+  t.invoice = t.A + t.B + t.C; t.grand = t.invoice + t.other;
+  t.prov = Object.values(L).flat().some(l => l.prov);
+  return t;
+}
+
+function renderSlip() {
+  const t = totals(), p = plan();
+  const slip = document.getElementById('slip');
+  document.getElementById('dockTotal').textContent = p ? yen(t.grand) : '—';
+  if (!p) { slip.innerHTML = `<h3>お見積もり</h3><p class="who">概算・税込</p><p class="empty">安らぎ会・お葬式の形式・プランをお選びいただくと、ここに金額が表示されます。</p>`; return; }
+  const parts = ['A', 'B', 'C', 'other'].filter(k => t[k] > 0);
+  const sec = k => t.L[k].length ? `<div class="sec"><h4><span>${SECTION[k]}</span><span>${yen(t[k])}</span></h4>${t.L[k].map(l => `<div class="li${l.neg ? ' neg' : ''}"><span>${esc(l.label)}${l.prov ? '<span class="tag">仮</span>' : ''}${l.showQty ? `<span class="n">　${yen(l.unit)} × ${l.qty}</span>` : ''}</span><span class="a">${l.neg ? '−' + yen(-l.amount) : l.free ? '無料' : yen(l.amount)}</span></div>`).join('')}</div>` : '';
+  const t10 = t.A + t.B, t8 = t.C;
+  slip.innerHTML = `<h3>お見積もり</h3><p class="who">${esc(p.name)}${S.member ? '・安らぎ会会員' : ''}・概算・税込</p>
+    <div class="total">${Math.round(t.grand).toLocaleString('ja-JP')}<small>円</small></div>
+    <p class="tsub">葬儀ご請求額 ${yen(t.invoice)} ＋ 立替分 ${yen(t.other)}</p>
+    <div class="bar" role="img" aria-label="金額の内訳の割合">${parts.map(k => `<i style="width:${t[k] / t.grand * 100}%;background:${COLORS[k]}"></i>`).join('')}</div>
+    <div class="legend">${parts.map(k => `<span style="--c:${COLORS[k]}">${k === 'other' ? '立替' : k}</span>`).join('')}</div>
+    ${['A', 'B', 'C', 'other'].map(sec).join('')}
+    <p class="tax">10%対象 ${yen(t10)}（内消費税 ${yen(t10 - t10 / 1.1)}）<br>8%対象 ${yen(t8)}（内消費税 ${yen(t8 - t8 / 1.08)}）<br>立替分は消費税計算の対象外です。</p>`;
+}
+
+function render() { renderSteps(); renderQ(); renderSlip(); }
+function go(i) { if (i >= 0 && i < STEPS.length && reached(i)) { S.step = i; render(); document.querySelector('.q h2')?.scrollIntoView({ block: 'nearest' }); } }
+function setNum(key, n, max) {
+  n = Math.max(0, Math.min(max, Math.round(+n || 0)));
+  if (key.startsWith('g:')) S.guests[key.slice(2)] = n; else S.values[key] = n;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.go) go(+d.go);
+  else if (d.format) { if (S.format !== d.format) { Object.assign(S, { format: d.format, planId: null }, freshValues(d.format)); } go(2); }
+  else if (d.plan) { S.planId = d.plan; go(3); }
+  else if (d.member) { S.member = d.member === 'true'; go(1); }
+  else if (d.choice) { S.values.encoffin = d.choice; render(); }
+  else if (d.inc || d.dec) {
+    const key = d.inc || d.dec, inp = b.parentNode.querySelector('input');
+    setNum(key, +inp.value + (d.inc ? 1 : -1), +inp.dataset.max); render();
+  }
+  else if (b.id === 'next') go(S.step + 1);
+  else if (b.id === 'back') go(S.step - 1);
+  else if (b.id === 'reset') { S = { step: 0, format: null, planId: null, member: null, ...freshValues('hall') }; render(); }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.id) { S.values[el.dataset.id] = el.checked; renderSlip(); }
+  if (el.dataset.radio) { S.values[el.dataset.radio] = el.value; renderSlip(); }
+  if (el.dataset.opt) { S.values[el.dataset.opt + '@'] = el.value; render(); }
+  if (el.dataset.num) { setNum(el.dataset.num, el.value, +el.dataset.max); render(); }
+});
+window.claude?.hot?.snapshot?.(() => ({ S }));
+render();
+}
+</script>
