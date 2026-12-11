@@ -66,9 +66,9 @@ window.FUNERAL_PRICING = {
     { id: "hearseDir",  section: "B", formats: ["direct"], step: "venue", label: "斎場までの霊柩車", image: "img/hearse.jpg", unitPrice: 38500, input: "check", default: true },
     { id: "portrait",   section: "B", formats: ["hall","direct"], step: "venue", label: "遺影写真（額・リボン付き）", image: "img/portrait.jpg", unitPrice: 25300, input: "check", default: true },
  
-    { id: "giftWake",    section: "C", formats: ["hall"],          step: "guests", label: "通夜会葬御礼品", input: "people", people: "wake",    options: "gifts", default: "towel660" },
-    { id: "giftFuneral", section: "C", formats: ["hall","direct"], step: "guests", label: "葬儀会葬御礼品", input: "people", people: "funeral", options: "gifts", default: "towel660" },
-    { id: "letter",      section: "B", formats: ["hall","direct"], step: "guests", label: "会葬礼状", unitPrice: 88, input: "people", people: "all", options: "letters", default: "letter88", plainLabel: true },
+    { id: "giftWake",    section: "C", formats: ["hall"],          step: "guests", label: "通夜会葬御礼品", input: "people", people: "wake",    options: "gifts", default: "none" },
+    { id: "giftFuneral", section: "C", formats: ["hall","direct"], step: "guests", label: "葬儀会葬御礼品", input: "people", people: "funeral", options: "gifts", default: "none" },
+    { id: "letter",      section: "B", formats: ["hall","direct"], step: "guests", label: "会葬礼状", unitPrice: 88, input: "people", people: "all", options: "letters", default: "none", plainLabel: true },
  
     { id: "crematorium", section: "other", formats: ["hall","direct"], step: "other", label: "呉市斎場使用料", input: "choice", default: "kure",
       choices: [
